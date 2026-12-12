@@ -79,7 +79,7 @@ DriverEntry(_In_ PDRIVER_OBJECT DriverObject, _In_ PUNICODE_STRING RegistryPath)
         g_Log = NULL;
         return status;
     }
-    HimaxLog("==== HimaxTouch M1 build %s %s ====\r\n", __DATE__, __TIME__);
+    HimaxLog("==== HimaxTouch M1 build (v0.1) ====\r\n");
 
     HimaxProbe();
 
