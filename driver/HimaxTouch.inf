@@ -1,0 +1,46 @@
+; HimaxTouch.inf - TB331FC HX83102J touch (experimental)
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = System
+ClassGuid   = {4d36e97d-e325-11ce-bfc1-08002be10318}
+Provider    = %Provider%
+CatalogFile = HimaxTouch.cat
+DriverVer   = 12/12/2026,0.1.0.0
+PnpLockdown = 1
+
+[DestinationDirs]
+DefaultDestDir = 12
+
+[Manufacturer]
+%MfgName% = Standard,NTARM64
+
+[Standard.NTARM64]
+%DeviceDesc% = HimaxTouch_Device, Root\HimaxTouch
+
+[HimaxTouch_Device.NT]
+CopyFiles = HimaxTouch_CopyFiles
+
+[HimaxTouch_CopyFiles]
+HimaxTouch.sys
+
+[HimaxTouch_Device.NT.Services]
+AddService = HimaxTouch, 0x00000002, HimaxTouch_Service
+
+[HimaxTouch_Service]
+DisplayName   = %ServiceName%
+ServiceType   = 1
+StartType     = 3
+ErrorControl  = 1
+ServiceBinary = %12%\HimaxTouch.sys
+
+[HimaxTouch_Device.NT.Wdf]
+KmdfService = HimaxTouch, HimaxTouch_WdfSection
+
+[HimaxTouch_WdfSection]
+KmdfLibraryVersion = 1.15
+
+[Strings]
+Provider   = "TB331FC-WoA"
+MfgName    = "TB331FC-WoA"
+DeviceDesc = "Himax HX83102J Touch (TB331FC, experimental)"
+ServiceName = "HimaxTouch"

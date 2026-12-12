@@ -1,0 +1,8 @@
+*.obj
+*.sys
+*.pdb
+*.ilk
+*.log
+arm64/
+x64/
+EWDK.iso
