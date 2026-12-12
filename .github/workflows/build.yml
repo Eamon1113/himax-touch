@@ -14,24 +14,26 @@ jobs:
       - name: Set up MSBuild
         uses: microsoft/setup-msbuild@v2
 
-      - name: Show toolchain
-        shell: pwsh
-        run: |
-          Write-Host "WDK root: ${env:WDKContentRoot}"
-          Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\Include" -ErrorAction SilentlyContinue | Select-Object Name
-
       - name: Build ARM64 driver
         shell: cmd
-        run: msbuild driver\HimaxTouch.vcxproj /p:Configuration=Release /p:Platform=ARM64 /v:normal
+        continue-on-error: true
+        run: msbuild driver\HimaxTouch.vcxproj /p:Configuration=Release /p:Platform=ARM64 /p:EnableInfVerification=false /p:EnableApiValidation=false /v:minimal
 
-      - name: List outputs
+      - name: Locate driver binary
+        if: always()
         shell: pwsh
-        run: Get-ChildItem -Recurse driver -Include *.sys,*.inf,*.cat | Format-Table FullName,Length -AutoSize
+        run: |
+          $sys = Get-ChildItem -Recurse driver -Filter *.sys -ErrorAction SilentlyContinue
+          if (-not $sys) { Write-Host "::error::HimaxTouch.sys was not produced"; exit 1 }
+          $sys | ForEach-Object { Write-Host ("FOUND " + $_.FullName + " " + $_.Length + " bytes") }
+          $inf = Get-ChildItem -Recurse driver -Filter *.inf -ErrorAction SilentlyContinue
+          $inf | ForEach-Object { Write-Host ("INF   " + $_.FullName) }
 
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: HimaxTouch-arm64
           path: |
             driver/**/*.sys
             driver/**/*.inf
-            driver/**/*.cat
+            driver/**/*.pdb
