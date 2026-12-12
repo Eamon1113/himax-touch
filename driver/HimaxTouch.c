@@ -7,6 +7,8 @@
 
 #define HIMAX_TAG  'xmiH'
 
+NTKERNELAPI NTSTATUS ZwFlushBuffersFile(_In_ HANDLE FileHandle, _Out_ PIO_STATUS_BLOCK IoStatusBlock);
+
 static HANDLE g_Log = NULL;
 
 static NTSTATUS HimaxOpenLog(VOID)
