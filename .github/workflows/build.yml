@@ -1,0 +1,37 @@
+name: build-arm64-driver
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Show toolchain
+        shell: pwsh
+        run: |
+          Write-Host "WDK root: ${env:WDKContentRoot}"
+          Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\Include" -ErrorAction SilentlyContinue | Select-Object Name
+
+      - name: Build ARM64 driver
+        shell: cmd
+        run: msbuild driver\HimaxTouch.vcxproj /p:Configuration=Release /p:Platform=ARM64 /v:normal
+
+      - name: List outputs
+        shell: pwsh
+        run: Get-ChildItem -Recurse driver -Include *.sys,*.inf,*.cat | Format-Table FullName,Length -AutoSize
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HimaxTouch-arm64
+          path: |
+            driver/**/*.sys
+            driver/**/*.inf
+            driver/**/*.cat
